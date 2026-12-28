@@ -80,31 +80,55 @@ body::after {
   clip-path: polygon(0 8%, 4% 0, 96% 4%, 100% 0, 97% 50%, 100% 100%, 95% 94%, 4% 100%, 0 92%, 3% 50%);
 }
 
-/* Work heading over the dark video */
+/* Work heading over the navy mat */
 .work-heading .headline { color: var(--paper-bg); }
 
-/* Work section: one full screen on phones */
-.work-section { --card-w: 340px; }
-@media (max-width: 768px) {
-  .work-section {
-    --card-w: min(82vw, 340px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 100vh;
-    min-height: 100lvh;
-    padding-block: 72px 24px;
-    scroll-margin-top: 0;
-  }
-  .work-section .work-heading { width: 100%; }
+/* Work section fills the screen. Desktop: one whole card + half of the next;
+   the second limit keeps the whole card inside short screens. */
+.work-section {
+  --card-w: max(420px, min(calc((100vw - 64px) / 1.5), calc((100vh - 370px) * 2.16)));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding-block: 72px 16px;
+  scroll-margin-top: 0;
 }
+.work-heading { width: 100%; padding-inline: max(24px, calc(50% - 480px)); }
+@media (max-width: 768px) {
+  .work-section { --card-w: 90vw; min-height: 100lvh; }
+}
+
+/* Work backdrop: an ink-navy cutting mat with a fine grid, ruler edges and a desk light */
+.work-mat {
+  background-color: var(--card2-navy);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(86, 118, 214, 0.28), transparent 70%),
+    radial-gradient(ellipse at center, transparent 55%, rgba(4, 8, 26, 0.55)),
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center;
+}
+/* ruler ticks: a short one every 12px, a long one every 60px */
+.work-mat::before, .work-mat::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 14px;
+  opacity: 0.45;
+  background:
+    repeating-linear-gradient(90deg, var(--card3-marigold) 0 1px, transparent 1px 60px) top / 100% 14px no-repeat,
+    repeating-linear-gradient(90deg, var(--card3-marigold) 0 1px, transparent 1px 12px) top / 100% 7px no-repeat;
+}
+.work-mat::before { top: 0; }
+.work-mat::after { bottom: 0; transform: scaleY(-1); }
 
 /* Work cards */
 .work-card { transform: rotate(var(--tilt)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s; box-shadow: var(--shadow-soft); }
-.work-card:hover, .work-card:focus-visible { transform: rotate(0deg) translateY(-6px); box-shadow: 0 2px 4px rgba(15, 20, 35, 0.06), 0 22px 40px -12px rgba(15, 20, 35, 0.12); }
-.marquee-track { display: flex; width: max-content; animation: marquee 48s linear infinite; }
-.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+.work-card:hover, .work-card:focus-within { transform: rotate(0deg); box-shadow: 0 2px 4px rgba(15, 20, 35, 0.06), 0 22px 40px -12px rgba(15, 20, 35, 0.12); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
@@ -133,6 +157,6 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .marquee-track, .tag.swinging, .seal.stamping, .toast { animation: none; }
+  .tag.swinging, .seal.stamping, .toast { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }

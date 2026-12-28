@@ -1,101 +1,158 @@
 import { useEffect, useRef } from 'react';
 import { projects, type Project } from '../data/portfolio';
-import { useIsMobile, useReducedMotion } from '../hooks/useMediaQuery';
-import { Poster } from './Posters';
+import { useReducedMotion } from '../hooks/useMediaQuery';
+import { LivePreview } from './LivePreview';
 
-const WORK_VIDEO = 'https://pub-d1c7c991e2514d10af6abf44f4bbe11f.r2.dev/65493-514501821.mp4';
+/** Slider speed in px per second. */
+const SPEED = 90;
 
-function Card({ project, hidden }: { project: Project; hidden?: boolean }) {
+function Card({ project }: { project: Project }) {
   return (
-    <a
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-hidden={hidden || undefined}
-      tabIndex={hidden ? -1 : undefined}
-      className="work-card relative block w-[var(--card-w)] shrink-0 rounded-lg border border-hairline bg-card"
+    <article
+      className="work-card relative w-[var(--card-w)] shrink-0 rounded-lg border border-hairline bg-card"
       style={{ '--tilt': `${project.tilt}deg` } as React.CSSProperties}
     >
       <span className="tape left-1/2 -top-[9px] z-10 h-[18px] w-16 -translate-x-1/2" style={{ rotate: `${-project.tilt * 1.4}deg` }} />
-      <svg aria-hidden viewBox="0 0 24 24" className="absolute -right-4 -top-4 h-6 w-6" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
-        <path d="M4 13c2 1.5 4 4 5 6 2-6 6-11 11-15" />
-      </svg>
-      <div aria-hidden className="h-[260px] overflow-hidden rounded-t-[7px]">
-        <Poster id={project.id} />
-      </div>
-      <div className="min-h-[108px] rounded-b-[7px] bg-white px-5 py-[18px]">
+      <LivePreview project={project} />
+      <a href={project.url} target="_blank" rel="noopener noreferrer" className="block min-h-[108px] rounded-b-[7px] bg-white px-5 py-[18px]">
         <h3 className="font-serif text-[23px] italic leading-none">{project.title} <span aria-hidden className="text-[16px]">↗</span></h3>
         <p className="mt-2 text-[12px] leading-relaxed text-ink-2">{project.subtitle}</p>
-      </div>
-    </a>
+      </a>
+    </article>
   );
 }
 
 export function WorkMarquee() {
-  const mobile = useIsMobile();
   const reduced = useReducedMotion();
-  const scroller = useRef<HTMLDivElement>(null);
-  const carousel = mobile || reduced;
-
-  // start on the middle card so both neighbours peek
+  const section = useRef<HTMLElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  // wake sleeping servers while the visitor is still on the way here
   useEffect(() => {
-    const el = scroller.current;
-    if (el && mobile) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, [mobile]);
-
-  // play the background only while the section is on screen
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const el = video.current;
-    if (!el) return;
-    if (reduced) {
-      el.pause();
-      return;
-    }
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) void el.play().catch(() => {});
-      else el.pause();
-    });
-    io.observe(el);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        projects.filter((p) => p.sleeps).forEach((p) => void fetch(p.url, { mode: 'no-cors' }).catch(() => {}));
+      },
+      { rootMargin: '1500px 0px' },
+    );
+    io.observe(section.current!);
     return () => io.disconnect();
+  }, []);
+
+  // Position of the slider in px: 0 puts the first card in the lead spot.
+  const motion = useRef({ pos: 0, target: null as number | null, drag: null as number | null });
+
+  const slides = () => Array.from(track.current!.children) as HTMLElement[];
+  const metrics = () => {
+    const cards = slides();
+    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+    const width = cards[0].offsetWidth;
+    const set = step * projects.length;
+    const edge = Math.max(16, (viewport.current!.clientWidth - width * 1.5 - (step - width)) / 2);
+    // slots kept left of the lead card, so a card only jumps to the back once fully off screen
+    const behind = Math.ceil((edge + width + 80) / step);
+    return { step, set, edge, behind };
+  };
+  const wrap = (v: number, set: number) => ((v % set) + set) % set;
+
+  // one rAF loop moves the cards, right to left, forever; each wraps around on its own
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const m = motion.current;
+      const { step, set, edge, behind } = metrics();
+      if (m.target !== null) {
+        m.pos += (m.target - m.pos) * (reduced ? 1 : 1 - Math.exp(-dt * 7));
+        if (Math.abs(m.target - m.pos) < 0.5) {
+          m.pos = m.target;
+          m.target = null;
+        }
+      } else if (!reduced && m.drag === null) {
+        m.pos = wrap(m.pos + SPEED * dt, set);
+      }
+      slides().forEach((el, i) => {
+        const x = wrap(i * step - m.pos + behind * step, set) - behind * step;
+        el.style.transform = `translate3d(${edge + x - i * step}px, 0, 0)`;
+      });
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [reduced]);
 
-  // two identical halves → translateX(-50%) loops seamlessly on ultrawide screens too
-  const half = [...projects, ...projects];
+  /** Glide, the short way round, until this card is the complete one on screen. */
+  const show = (index: number) => {
+    const { step, set } = metrics();
+    const m = motion.current;
+    m.target = m.pos + wrap(index * step - m.pos + set / 2, set) - set / 2;
+  };
+
+  const slide = (dir: 1 | -1) => {
+    const m = motion.current;
+    const { step } = metrics();
+    const from = m.target ?? m.pos;
+    m.target = (dir > 0 ? Math.floor(from / step + 0.01) + 1 : Math.ceil(from / step - 0.01) - 1) * step;
+  };
+
+  // swipe / drag sideways; vertical swipes still scroll the page
+  const onPointerDown = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    motion.current.drag = e.clientX;
+    motion.current.target = null;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const m = motion.current;
+    if (m.drag === null) return;
+    m.pos = wrap(m.pos + m.drag - e.clientX, metrics().set);
+    m.drag = e.clientX;
+  };
+  const endDrag = () => {
+    motion.current.drag = null;
+  };
+
+  const arrow = 'h-11 w-11 rounded-full border border-white/40 bg-black/40 text-white hover:bg-white hover:text-black';
 
   return (
-    <section id="work" className="work-section relative py-24">
+    <section ref={section} id="work" className="work-section relative py-24">
       {/* sits below the orange ink line (z -1), which sits below the cards */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-[-2] overflow-hidden bg-black">
-        <video ref={video} className="h-full w-full object-cover" src={WORK_VIDEO} muted loop playsInline preload="metadata" />
-        <div className="absolute inset-0 bg-black/30" />
+      <div aria-hidden className="work-mat pointer-events-none absolute inset-0 z-[-2]" />
+      <div className="work-heading flex items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">— Selected work</p>
+          <h2 className="headline">Things I&apos;ve shipped.</h2>
+        </div>
+        <div className="flex gap-3">
+          <button type="button" aria-label="Previous project" className={arrow} onClick={() => slide(-1)}>←</button>
+          <button type="button" aria-label="Next project" className={arrow} onClick={() => slide(1)}>→</button>
+        </div>
       </div>
-      <div className="work-heading mx-auto max-w-5xl px-8">
-        <p className="eyebrow">— Selected work</p>
-        <h2 className="headline">Things I&apos;ve shipped.</h2>
-      </div>
-      <div data-ink="work" className="mt-8">
-        {carousel ? (
-          <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory gap-7 overflow-x-auto py-8" style={{ paddingInline: 'max(24px, calc(50% - var(--card-w) / 2))' }}>
-            {projects.map((p) => (
-              <div key={p.id} className="snap-center">
-                <Card project={p} />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="marquee overflow-hidden py-8">
-            <div className="marquee-track">
-              {[0, 1].map((h) => (
-                <div key={h} className="flex gap-14 pr-14">
-                  {half.map((p, i) => (
-                    <Card key={`${h}-${p.id}-${i}`} project={p} hidden={h > 0 || i >= projects.length} />
-                  ))}
-                </div>
-              ))}
+      <div
+        ref={viewport}
+        data-ink="work"
+        className="mt-4 cursor-grab touch-pan-y py-6 active:cursor-grabbing"
+        style={{ overflowX: 'clip' }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        <div ref={track} className="flex w-max gap-8">
+          {projects.map((p, i) => (
+            <div
+              key={p.id}
+              className="will-change-transform"
+              onFocus={(e) => { if (e.target.matches(':focus-visible')) show(i); }}
+            >
+              <Card project={p} />
             </div>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
     </section>
   );

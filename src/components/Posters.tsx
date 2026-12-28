@@ -71,13 +71,13 @@ function AzzInvoice() {
   const rows: [string, number][] = [['GST 18%', 78], ['Udhaar ledger', 54], ['Thermal PDF', 92]];
   return (
     <div
-      className="h-full p-4 text-left"
+      className="h-full p-4 text-left max-[768px]:p-2.5"
       style={{ backgroundColor: 'var(--card3-marigold)', backgroundImage: 'repeating-linear-gradient(transparent 0 23px, var(--card3-rule) 23px 24px)', color: 'var(--card3-ink)' }}
     >
       <span className="rounded px-2 py-1 font-mono text-[9px] tracking-widest text-[#F5C54A]" style={{ background: 'var(--card3-ink)' }}>BILLING</span>
-      <p className="mt-6 font-serif text-[58px] leading-none tabular-nums">₹4,850</p>
+      <p className="mt-6 font-serif text-[58px] leading-none tabular-nums max-[768px]:mt-1 max-[768px]:text-[34px]">₹4,850</p>
       <p className="mt-1 font-mono text-[9px] uppercase tracking-widest opacity-70">Invoice total</p>
-      <div className="mt-5 space-y-2.5">
+      <div className="mt-5 space-y-2.5 max-[768px]:mt-1 max-[768px]:space-y-0.5">
         {rows.map(([label, pct]) => (
           <div key={label} className="flex items-center gap-2 text-[9px] font-medium">
             <span className="w-20">{label}</span>

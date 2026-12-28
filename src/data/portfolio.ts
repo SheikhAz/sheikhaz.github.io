@@ -1,3 +1,10 @@
+import brewcast from '../assets/previews/brewcast.webp';
+import cloudkeeper from '../assets/previews/cloudkeeper.webp';
+import entergym from '../assets/previews/entergym.webp';
+import ferry from '../assets/previews/ferry.webp';
+import gymsite from '../assets/previews/gymsite.webp';
+import mllab from '../assets/previews/mllab.webp';
+
 export const profile = {
   name: 'Sheikh Azmatulla',
   nickname: 'Azzy',
@@ -60,31 +67,84 @@ export const processSteps = [
   { title: 'Ship', text: 'Deploy to Ubuntu VPS, Render, or Vercel with automated backups and monitoring.' },
 ];
 
+/** Cloudflare R2 bucket holding the screen recordings. */
+const VIDEOS = 'https://pub-54cceecf407d47b9a2d63d144e658d66.r2.dev';
+
 export interface Project {
-  id: 'entergym' | 'mllab' | 'azzinvoice';
+  id: 'entergym' | 'gymsite' | 'mllab' | 'brewcast' | 'ferry' | 'cloudkeeper' | 'azzinvoice';
   title: string;
   url: string;
   tilt: number;
   subtitle: string;
+  /** Screenshot shown until the recording is playing. */
+  image?: string;
+  /** Screen recording played inside the card. */
+  video?: string;
+  /** Free Render service: sleeps when idle, so it gets woken early. */
+  sleeps?: boolean;
 }
 
 export const projects: Project[] = [
   {
     id: 'entergym',
+    video: `${VIDEOS}/entergym.mp4`,
     title: 'EnterGYM',
     url: 'https://entergym.in',
+    image: entergym,
     tilt: -2.5,
     subtitle: 'Multi-tenant gym SaaS with AI face check-in, GST billing, and WhatsApp alerts.',
   },
   {
+    id: 'gymsite',
+    video: `${VIDEOS}/entergym-site.mp4`,
+    title: 'Gym Website',
+    url: 'https://entergym.entergym.in',
+    image: gymsite,
+    tilt: 1.6,
+    subtitle: 'A gym\u2019s own site on an EnterGYM subdomain, with free trial, planner and attendance.',
+  },
+  {
     id: 'mllab',
-    title: 'ML Lab & Forecasting',
+    video: `${VIDEOS}/machine-learning.mp4`,
+    title: 'ML Lab',
     url: 'https://machine-learning-models-3d5a.onrender.com',
+    image: mllab,
+    sleeps: true,
     tilt: 1.8,
     subtitle: 'Random Forest recommenders, customer personas, and demand prediction models.',
   },
   {
+    id: 'brewcast',
+    video: `${VIDEOS}/BrewCast Coffee Demand Forecasting.png`,
+    title: 'BrewCast',
+    url: 'https://brewcast.onrender.com',
+    image: brewcast,
+    sleeps: true,
+    tilt: -1.5,
+    subtitle: 'Coffee store demand and revenue forecasting with historical backtests.',
+  },
+  {
+    id: 'ferry',
+    video: `${VIDEOS}/Toronto Ferry Demand Forecasting.png`,
+    title: 'Toronto Ferry Forecast',
+    url: 'https://toronto-ferry-demand-forecasting.onrender.com',
+    image: ferry,
+    sleeps: true,
+    tilt: 2,
+    subtitle: 'XGBoost forecasts of island ferry demand, with staff readiness alerts.',
+  },
+  {
+    id: 'cloudkeeper',
+    video: `${VIDEOS}/cloudkeeper.mp4`,
+    title: 'Cloud Keeper',
+    url: 'https://cloud-keeper-eight.vercel.app',
+    image: cloudkeeper,
+    tilt: -1.8,
+    subtitle: 'An interactive web experience drawn in ASCII art.',
+  },
+  {
     id: 'azzinvoice',
+    video: `${VIDEOS}/azzinvoice.mp4`,
     title: 'AzzInvoice',
     url: 'https://azz-invoice.vercel.app',
     tilt: -2,
