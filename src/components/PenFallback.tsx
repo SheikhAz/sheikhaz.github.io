@@ -11,7 +11,7 @@ export function PenFallback() {
       const el = ref.current;
       if (el) {
         const s = window.innerWidth <= 768 ? 0.55 : 1;
-        el.style.visibility = inkStore.ready && !inkStore.hidden ? 'visible' : 'hidden';
+        el.style.visibility = inkStore.ready ? 'visible' : 'hidden';
         el.style.transform = `translate(${inkStore.x - window.scrollX - 14}px, ${inkStore.y - window.scrollY - 250}px) rotate(${penTilt()}rad) scale(${s})`;
       }
       raf = requestAnimationFrame(tick);

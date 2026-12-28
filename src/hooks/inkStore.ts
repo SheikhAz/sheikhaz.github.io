@@ -11,8 +11,8 @@ export interface InkStore {
   /** 0..1 — how close the pen is to its final resting place. */
   rest: number;
   ready: boolean;
-  /** True while the line is crossing the Work section: the pen is put away. */
-  hidden: boolean;
+  /** True on the first stretch in "In my bag", where the pen must stay visible. */
+  lead: boolean;
 }
 
-export const inkStore: InkStore = { x: 0, y: 0, tx: 1, ty: 0, velocity: 0, rest: 0, ready: false, hidden: false };
+export const inkStore: InkStore = { x: 0, y: 0, tx: 1, ty: 0, velocity: 0, rest: 0, ready: false, lead: false };

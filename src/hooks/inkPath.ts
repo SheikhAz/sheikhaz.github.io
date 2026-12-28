@@ -14,14 +14,18 @@ export interface Mark {
 }
 
 export interface InkLayout {
+  /** Hero → Process. */
   d: string;
+  /** "In my bag" → seal. Nothing is drawn across the Work section in between. */
+  dAfter: string;
+  /** Length of `d`; the nib moves on to `dAfter` beyond this. */
+  split: number;
+  /** Combined length of both strokes. */
   total: number;
   keyframes: Keyframe[];
   marks: Mark[];
-  /** No pen from this document y… */
-  penOffY: number;
-  /** …until the line has reached this length (start of the clothesline). */
-  penOnLen: number;
+  /** Document y where the lead-in of `dAfter` meets the first tag. */
+  leadEndY: number;
 }
 
 /** Layout box that ignores CSS transforms (tilts, swings, marquee). */
@@ -134,20 +138,23 @@ export function buildInkLayout(start: { x: number; y: number }): InkLayout | nul
     commit(`L ${exit} ${y}`, exit, y, rows.length > 1 ? 0.55 - r * 0.08 : 0.34);
   });
 
-  // 5 · Work — undulate right → left behind the cards
-  const w = docBox(work);
-  const band = w.y + w.h * 0.34;
-  curve(W - 2, py, W - 2, band - 40, W * 0.86, band, 0.56);
-  curve(W * 0.74, band + 70, W * 0.62, band - 70, W * 0.5, band, 0.48);
-  curve(W * 0.38, band + 70, W * 0.24, band - 60, W * 0.1, band + 20, 0.4);
+  // 5 · Work — no line here: the first stroke stops after Process and the pen lifts
+  const split = total;
+  const splitAt = d.length;
 
-  // 6 · Tools — a sagging clothesline through every tag clip
+  // 6 · Tools — starts at the top left of "In my bag", then sags through every tag clip
   const pts = pegs.map(docBox);
   const first = pts[0];
   const leftX = Math.max(6, first.cx - (mobile ? 70 : 110));
-  curve(2, band + 50, 2, first.y - 40, leftX, first.y - (mobile ? 6 : 14), 0.66);
-  const penOnLen = total;
-  const penOffY = docBox(document.getElementById('work')!).y;
+  const startX = Math.max(6, first.cx - 320);
+  const startY = docBox(document.getElementById('tools')!).y + 40;
+  // hold the length until the new start is on screen, so line and pen appear together
+  frames.push({ scroll: Math.max(frames[frames.length - 1].scroll + 1, startY - vh * 0.85), len: split });
+  d += ` M ${startX} ${startY}`;
+  px = startX;
+  py = startY;
+  const endOfLead = first.y - (mobile ? 6 : 14);
+  curve(startX + (mobile ? 0 : 10), startY + (endOfLead - startY) * 0.7, leftX - (mobile ? 0 : 130), endOfLead + (mobile ? -20 : 8), leftX, endOfLead, 0.66);
   pts.forEach((p, i) => {
     const prev = i ? pts[i - 1] : null;
     if (prev && p.y - prev.y > 60) {
@@ -188,7 +195,7 @@ export function buildInkLayout(start: { x: number; y: number }): InkLayout | nul
 
   all('[data-ink="word"]').forEach((el) => marks.push({ el, y: docBox(el).y - vh * 0.05 }));
 
-  return { d, total, keyframes: frames, marks, penOffY, penOnLen };
+  return { d: d.slice(0, splitAt), dAfter: d.slice(splitAt).trim(), split, total, keyframes: frames, marks, leadEndY: first.y - 16 };
 }
 
 export function lengthAt(frames: Keyframe[], scroll: number): number {

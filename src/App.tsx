@@ -16,13 +16,14 @@ export default function App() {
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const path = useRef<SVGPathElement>(null);
-  useScrollInk(root, svg, path, useReducedMotion());
+  const after = useRef<SVGPathElement>(null);
+  useScrollInk(root, svg, path, after, useReducedMotion());
 
   return (
     // offsets are measured against the document, so this wrapper stays unpositioned-at-origin
     <div ref={root} className="relative" style={{ overflowX: 'clip' }}>
       <Navbar />
-      <InkPathOverlay ref={svg} pathRef={path} />
+      <InkPathOverlay ref={svg} pathRef={path} afterRef={after} />
       <main className="relative">
         <Hero />
         <About />

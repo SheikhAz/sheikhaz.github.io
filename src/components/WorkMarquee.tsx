@@ -13,7 +13,7 @@ function Card({ project, hidden }: { project: Project; hidden?: boolean }) {
       rel="noopener noreferrer"
       aria-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
-      className="work-card relative block w-[280px] shrink-0 rounded-lg border border-hairline bg-card min-[769px]:w-[340px]"
+      className="work-card relative block w-[var(--card-w)] shrink-0 rounded-lg border border-hairline bg-card"
       style={{ '--tilt': `${project.tilt}deg` } as React.CSSProperties}
     >
       <span className="tape left-1/2 -top-[9px] z-10 h-[18px] w-16 -translate-x-1/2" style={{ rotate: `${-project.tilt * 1.4}deg` }} />
@@ -64,7 +64,7 @@ export function WorkMarquee() {
   const half = [...projects, ...projects];
 
   return (
-    <section id="work" className="relative py-24">
+    <section id="work" className="work-section relative py-24">
       {/* sits below the orange ink line (z -1), which sits below the cards */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[-2] overflow-hidden bg-black">
         <video ref={video} className="h-full w-full object-cover" src={WORK_VIDEO} muted loop playsInline preload="metadata" />
@@ -76,7 +76,7 @@ export function WorkMarquee() {
       </div>
       <div data-ink="work" className="mt-8">
         {carousel ? (
-          <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory gap-7 overflow-x-auto py-8" style={{ paddingInline: 'max(24px, calc(50% - 140px))' }}>
+          <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory gap-7 overflow-x-auto py-8" style={{ paddingInline: 'max(24px, calc(50% - var(--card-w) / 2))' }}>
             {projects.map((p) => (
               <div key={p.id} className="snap-center">
                 <Card project={p} />

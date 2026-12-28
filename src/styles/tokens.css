@@ -83,6 +83,22 @@ body::after {
 /* Work heading over the dark video */
 .work-heading .headline { color: var(--paper-bg); }
 
+/* Work section: one full screen on phones */
+.work-section { --card-w: 340px; }
+@media (max-width: 768px) {
+  .work-section {
+    --card-w: min(82vw, 340px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100lvh;
+    padding-block: 72px 24px;
+    scroll-margin-top: 0;
+  }
+  .work-section .work-heading { width: 100%; }
+}
+
 /* Work cards */
 .work-card { transform: rotate(var(--tilt)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s; box-shadow: var(--shadow-soft); }
 .work-card:hover, .work-card:focus-visible { transform: rotate(0deg) translateY(-6px); box-shadow: 0 2px 4px rgba(15, 20, 35, 0.06), 0 22px 40px -12px rgba(15, 20, 35, 0.12); }

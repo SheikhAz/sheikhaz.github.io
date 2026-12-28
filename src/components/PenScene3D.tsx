@@ -160,18 +160,12 @@ function PenRig() {
     const base = size.width <= 768 ? 0.48 : Math.min(1, Math.max(0.8, size.height / 900));
     g.scale.setScalar(base * (1 + lift * 0.05));
 
-    if (inkStore.hidden) {
-      canvas.style.opacity = '0';
-      checkIn.current = 0;
-      return;
-    }
-
     // Once scrolling stops, the pen turns translucent (gone on phones) if it is lying across copy.
     stillFor.current = Math.abs(inkStore.velocity) < 30 ? stillFor.current + delta : 0;
     checkIn.current -= delta;
     if (checkIn.current <= 0) {
       checkIn.current = 0.2;
-      const resting = stillFor.current > 0.35 && window.scrollY > size.height * 0.4 && inkStore.rest < 0.6;
+      const resting = !inkStore.lead && stillFor.current > 0.35 && window.scrollY > size.height * 0.4 && inkStore.rest < 0.6;
       const opacity = resting && coversText(inkStore.x - window.scrollX, inkStore.y - window.scrollY, penTilt(), base) ? (size.width <= 768 ? '0' : '0.25') : '1';
       if (canvas.style.opacity !== opacity) canvas.style.opacity = opacity;
     }

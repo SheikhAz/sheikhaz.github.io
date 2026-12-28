@@ -20,13 +20,15 @@ export function useScrollInk(
   rootRef: RefObject<HTMLElement>,
   svgRef: RefObject<SVGSVGElement>,
   pathRef: RefObject<SVGPathElement>,
+  afterRef: RefObject<SVGPathElement>,
   reducedMotion: boolean,
 ) {
   useEffect(() => {
     const root = rootRef.current;
     const svg = svgRef.current;
     const path = pathRef.current;
-    if (!root || !svg || !path) return;
+    const after = afterRef.current;
+    if (!root || !svg || !path || !after) return;
 
     let layout: InkLayout | null = null;
     let strokes: Stroke[] = [];
@@ -65,7 +67,11 @@ export function useScrollInk(
       layout = buildInkLayout(toDoc(end.el, end.len));
       if (!layout) return;
       path.setAttribute('d', layout.d);
-      path.style.strokeDasharray = `${layout.total} ${layout.total + 20}`;
+      after.setAttribute('d', layout.dAfter);
+      // two elements, because a dash pattern restarts on every subpath
+      path.style.strokeDasharray = `${layout.split} ${layout.split + 20}`;
+      const rest = layout.total - layout.split;
+      after.style.strokeDasharray = `${rest} ${rest + 20}`;
       inkStore.ready = true;
     };
     const schedule = () => {
@@ -87,8 +93,11 @@ export function useScrollInk(
       if (intro < 1) intro = Math.min(1, intro + (dt * 1000) / INTRO_MS + (target > 40 ? 0.12 : 0));
 
       let len = reducedMotion ? layout.total : lengthAt(layout.keyframes, smooth);
-      path.style.strokeDashoffset = String(layout.total - len);
+      const { split, total } = layout;
+      path.style.strokeDashoffset = String(Math.max(0, split - len));
       path.style.opacity = len < 1 ? '0' : '1';
+      after.style.strokeDashoffset = String(total - split - Math.max(0, len - split));
+      after.style.opacity = len - split < 0.5 ? '0' : '1';
 
       for (const s of strokes) {
         const k = Math.min(1, Math.max(0, (intro - s.t0) / (s.t1 - s.t0)));
@@ -123,15 +132,23 @@ export function useScrollInk(
       } else {
         // reduced motion: rest at the signature up top, at the wax seal at the bottom
         if (reducedMotion) len = target < window.innerHeight ? 0 : layout.total;
-        a = path.getPointAtLength(len);
-        b = path.getPointAtLength(Math.min(layout.total, len + 6));
+        const second = len > split + 0.5;
+        const stroke = second ? after : path;
+        const size = second ? total - split : split;
+        const at = Math.min(size, second ? len - split : len);
+        a = stroke.getPointAtLength(at);
+        // tangent sampled just behind the nib at the very end of a stroke
+        const from = Math.min(at, size - 6);
+        b = stroke.getPointAtLength(from + 6);
+        const tail = stroke.getPointAtLength(from);
+        b = { x: a.x + b.x - tail.x, y: a.y + b.y - tail.y };
       }
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const n = Math.hypot(dx, dy) || 1;
       inkStore.x = a.x;
       inkStore.y = a.y;
-      inkStore.hidden = intro >= 1 && a.y >= layout.penOffY && len < layout.penOnLen - 1;
+      inkStore.lead = len > split + 0.5 && a.y < layout.leadEndY;
       inkStore.tx = dx / n;
       inkStore.ty = dy / n;
       inkStore.rest = Math.min(1, Math.max(0, (len - (layout.total - 320)) / 320));
@@ -151,5 +168,5 @@ export function useScrollInk(
       cancelAnimationFrame(raf);
       cancelAnimationFrame(pending);
     };
-  }, [rootRef, svgRef, pathRef, reducedMotion]);
+  }, [rootRef, svgRef, pathRef, afterRef, reducedMotion]);
 }
