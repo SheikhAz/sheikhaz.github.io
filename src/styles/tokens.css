@@ -52,6 +52,10 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Skill tags: the gradient fills only the inside of each pill */
+.skill-chip { border: 1px solid rgba(14, 31, 84, 0.08); 
+background: linear-gradient(to top, lightgrey 0%, lightgrey 1%, #e0e0e0 26%, #efefef 48%, #d9d9d9 75%, #bcbcbc 100%) border-box; }
+
 .glow { position: absolute; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, rgba(250, 224, 178, 0.34) 0%, transparent 68%); }
 
 .name-tag { border: 1.5px solid var(--type-black); border-radius: 6px; padding: 3px 10px; background: rgba(250, 250, 247, 0.85); font-size: clamp(9px, 1vw, 12px); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: #C2500A; }
@@ -80,9 +84,6 @@ body::after {
   clip-path: polygon(0 8%, 4% 0, 96% 4%, 100% 0, 97% 50%, 100% 100%, 95% 94%, 4% 100%, 0 92%, 3% 50%);
 }
 
-/* Work heading over the navy mat */
-.work-heading .headline { color: var(--paper-bg); }
-
 /* Work section fills the screen. Desktop: one whole card + half of the next;
    the second limit keeps the whole card inside short screens. */
 .work-section {
@@ -99,32 +100,13 @@ body::after {
   .work-section { --card-w: 90vw; min-height: 100lvh; }
 }
 
-/* Work backdrop: an ink-navy cutting mat with a fine grid, ruler edges and a desk light */
-.work-mat {
-  background-color: var(--card2-navy);
-  background-image:
-    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(86, 118, 214, 0.28), transparent 70%),
-    radial-gradient(ellipse at center, transparent 55%, rgba(4, 8, 26, 0.55)),
-    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: center;
+/* Work backdrop: the hero's two globes, scaled up behind the cards */
+.work-globe-blue { width: min(70vw, 105vh); right: -12vw; top: -4%; }
+.work-globe-orange { width: min(60vw, 92vh); left: -14vw; bottom: -6%; }
+@media (max-width: 768px) {
+  .work-globe-blue { width: 135vw; right: -40vw; top: 0; }
+  .work-globe-orange { width: 120vw; left: -40vw; bottom: 0; }
 }
-/* ruler ticks: a short one every 12px, a long one every 60px */
-.work-mat::before, .work-mat::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  height: 14px;
-  opacity: 0.45;
-  background:
-    repeating-linear-gradient(90deg, var(--card3-marigold) 0 1px, transparent 1px 60px) top / 100% 14px no-repeat,
-    repeating-linear-gradient(90deg, var(--card3-marigold) 0 1px, transparent 1px 12px) top / 100% 7px no-repeat;
-}
-.work-mat::before { top: 0; }
-.work-mat::after { bottom: 0; transform: scaleY(-1); }
 
 /* Work cards */
 .work-card { transform: rotate(var(--tilt)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s; box-shadow: var(--shadow-soft); }

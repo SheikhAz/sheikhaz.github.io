@@ -10,13 +10,14 @@ export function About() {
             Part engineer,<br />part ML builder, fully<br />pragmatic.
           </h2>
           <p className="mt-6 max-w-[480px] text-[15px] leading-[1.75] text-[#585A60]">
-            I&apos;m Sheikh Azmatulla (Azzy), a B.Tech CSE (AI/ML) student and independent developer. I design and ship multi-tenant
-            SaaS platforms, Flutter and self-hosted Django backends built to run cleanly on real hardware without
-            paid API bloat.
+            I&apos;m Sheikh Azmatulla (Azzy), a B.Tech CSE (AI/ML) student who went from zero coding experience
+            in 2023 to independently shipping production software. I build Django SaaS platforms, Flutter
+            and React apps, and applied ML tools—pairing 240+ Python DSA problems and self-hosted Linux
+            deployments with pragmatic AI-assisted workflows.
           </p>
           <ul className="mt-6 flex flex-wrap gap-2">
             {skills.map((s) => (
-              <li key={s} className="rounded-full border border-chip bg-paper px-3.5 py-1.5 text-[12px] text-[#2D2F35]">{s}</li>
+              <li key={s} className="skill-chip rounded-full px-3.5 py-1.5 text-[12px] text-[#2D2F35]">{s}</li>
             ))}
           </ul>
         </div>

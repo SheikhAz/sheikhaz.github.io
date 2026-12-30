@@ -4,7 +4,7 @@ import { Wordmark } from './Wordmark';
 
 export function Hero() {
   return (
-    <section id="hero" className="isolate relative flex min-h-screen min-h-[100svh] flex-col items-center justify-center px-6 pb-24 pt-20 text-center">
+    <section id="hero" className="isolate relative flex min-h-[100svh] flex-col items-center justify-center px-6 pb-24 pt-20 text-center">
       <HeroDrawCanvas />
 
       <div className="pointer-events-none relative flex w-full flex-col items-center [&_a]:pointer-events-auto">
@@ -15,14 +15,13 @@ export function Hero() {
           </div>
           <p className="name-tag absolute -top-4 left-[4%]">Hi, I&apos;m Azzy</p>
           <Wordmark />
-          <p className="name-tag absolute -bottom-1 left-[4%]">2026</p>
           <p className="name-tag absolute -bottom-1 right-[16%]">Sheikh Azmatulla</p>
         </div>
         <h1 className="mt-6 font-serif text-[26px] italic leading-tight min-[769px]:text-[clamp(34px,3vw,42px)]">
           I build products you want to use.
         </h1>
         <p className="mt-3 max-w-[420px] text-[14px] leading-relaxed text-[#606268]">
-          Full-stack &amp; AI/ML developer. Messy requirements in, calm SaaS apps and deployed models out. Built lean from Bhilai.
+           Backend developer , DevOps &amp; ML Engineer. Messy requirements in, calm SaaS apps and deployed models out.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3 text-[13px] font-medium">
           <a href="#work" className="rounded-full border border-ink-navy bg-ink-navy px-5 py-2.5 text-white transition-transform hover:-translate-y-0.5">
@@ -35,7 +34,7 @@ export function Hero() {
       </div>
 
       <p className="pointer-events-none absolute inset-x-6 bottom-12 font-serif text-[13px] italic text-[#8C8E94]">
-        psst... draw anywhere up here, then scroll! the pen keeps going.
+        psst... draw anywhere up here.
       </p>
       <p className="pointer-events-none absolute bottom-4 right-6 font-serif text-[15px] italic text-[#303238]">so far...</p>
     </section>

@@ -40,6 +40,9 @@ export function Contact() {
   };
 
   const mailto = `mailto:${profile.email}`;
+  const sayHi = profile.whatsapp
+    ? `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(profile.whatsappMessage)}`
+    : mailto;
 
   return (
     <>
@@ -49,7 +52,7 @@ export function Contact() {
         <h2 className="headline !text-[clamp(36px,5.4vw,68px)]">
           {inkWords("Let's make something")}<br />{inkWords('people want to use.')}
         </h2>
-        <a data-ink="cta" href={mailto} className="relative mt-9 rounded-full bg-pill px-8 py-3.5 text-[14px] font-medium text-white transition-transform hover:-translate-y-0.5">
+        <a data-ink="cta" href={sayHi} {...(profile.whatsapp && { target: '_blank', rel: 'noopener noreferrer' })} className="relative mt-9 rounded-full bg-pill px-8 py-3.5 text-[14px] font-medium text-white transition-transform hover:-translate-y-0.5">
           Say hi to Azzy →
         </a>
         <ul data-ink="social" className="mt-5 flex gap-5 text-[13px] text-[#4A4C52]">

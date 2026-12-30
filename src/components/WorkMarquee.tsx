@@ -29,16 +29,28 @@ export function WorkMarquee() {
   const track = useRef<HTMLDivElement>(null);
   // wake sleeping servers while the visitor is still on the way here
   useEffect(() => {
+    const frames: HTMLIFrameElement[] = [];
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        projects.filter((p) => p.sleeps).forEach((p) => void fetch(p.url, { mode: 'no-cors' }).catch(() => {}));
+        // a hidden frame, not fetch(): Chrome reports a no-cors fetch of an HTML page as blocked
+        projects.filter((p) => p.sleeps).forEach((p) => {
+          const frame = document.createElement('iframe');
+          frame.sandbox.value = ''; // no scripts, forms or popups
+          frame.hidden = true;
+          frame.src = p.url;
+          document.body.append(frame);
+          frames.push(frame);
+        });
       },
       { rootMargin: '1500px 0px' },
     );
     io.observe(section.current!);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      frames.forEach((frame) => frame.remove());
+    };
   }, []);
 
   // Position of the slider in px: 0 puts the first card in the lead spot.
@@ -116,12 +128,15 @@ export function WorkMarquee() {
     motion.current.drag = null;
   };
 
-  const arrow = 'h-11 w-11 rounded-full border border-white/40 bg-black/40 text-white hover:bg-white hover:text-black';
+  const arrow = 'h-11 w-11 rounded-full border border-ink/30 bg-white/70 text-ink hover:bg-ink hover:text-white';
 
   return (
     <section ref={section} id="work" className="work-section relative py-24">
       {/* sits below the orange ink line (z -1), which sits below the cards */}
-      <div aria-hidden className="work-mat pointer-events-none absolute inset-0 z-[-2]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-[-2]">
+        <div className="globe globe-blue work-globe-blue" />
+        <div className="globe globe-orange work-globe-orange" />
+      </div>
       <div className="work-heading flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow">— Selected work</p>

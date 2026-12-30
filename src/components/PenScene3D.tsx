@@ -9,24 +9,47 @@ import { penTilt } from './penMotion';
 const DEG = Math.PI / 180;
 const v2 = (x: number, y: number) => new THREE.Vector2(x, y);
 
-/** Pointed steel nib, tip exactly at the origin, gently curved around the pen axis. */
-function makeNib(): THREE.BufferGeometry {
-  const s = new THREE.Shape();
-  s.moveTo(0, 0);
-  s.bezierCurveTo(1.8, 8, 9, 20, 8.6, 30);
-  s.bezierCurveTo(8.4, 34, 6, 37, 6.4, 46);
-  s.lineTo(-6.4, 46);
-  s.bezierCurveTo(-6, 37, -8.4, 34, -8.6, 30);
-  s.bezierCurveTo(-9, 20, -1.8, 8, 0, 0);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.4, bevelSegments: 3, curveSegments: 24 });
-  g.translate(0, 0, -0.5);
+/** Sideways sweep of the sword-liner hair: zero at the tip and at the ferrule. */
+const HAIR = 78;
+const sweep = (y: number) => {
+  const t = Math.min(1, Math.max(0, y / HAIR));
+  return -9 * Math.sin(Math.PI * t) * (1 - t) + 2.6 * Math.sin(Math.PI * t) * t;
+};
+
+/** Brush hair, tip exactly at the origin: fine hooked point, full belly, flattened section. */
+function makeHair(): THREE.BufferGeometry {
+  const profile = new THREE.SplineCurve([
+    v2(0.01, 0), v2(0.7, 7), v2(1.8, 18), v2(4.2, 31), v2(7.4, 46), v2(7.8, 56), v2(6.6, 68), v2(5.6, HAIR),
+  ]).getPoints(48);
+  const g = new THREE.LatheGeometry(profile, 40);
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    pos.setZ(i, pos.getZ(i) + 3.4 * Math.min(1, pos.getY(i) / 22) - x * x * 0.055);
+    pos.setX(i, pos.getX(i) + sweep(pos.getY(i)));
+    pos.setZ(i, pos.getZ(i) * 0.55);
   }
   g.computeVertexNormals();
   return g;
+}
+
+/** Strands of hair: dark at the tip (wet with ink), warm brown towards the ferrule. */
+function makeBristles(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d')!;
+  const g = ctx.createLinearGradient(0, 256, 0, 0);
+  g.addColorStop(0, '#0E1F54');
+  g.addColorStop(0.3, '#251712');
+  g.addColorStop(0.75, '#5A3B2A');
+  g.addColorStop(1, '#2A1C16');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  for (let x = 0; x < 256; x += 3) {
+    ctx.fillStyle = x % 2 ? 'rgba(214,170,130,0.22)' : 'rgba(0,0,0,0.32)';
+    ctx.fillRect(x, 0, 1.4, 256);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 /** Soft elongated shadow, drawn once to a canvas. */
@@ -43,71 +66,55 @@ function makeShadow(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(c);
 }
 
-function FountainPen() {
-  const nib = useMemo(makeNib, []);
+function LinerBrush() {
+  const hair = useMemo(makeHair, []);
+  const bristles = useMemo(makeBristles, []);
   const shadow = useMemo(makeShadow, []);
-  const barrel = useMemo(
-    () => [v2(0, 92), v2(11.4, 92), v2(12.4, 100), v2(12.6, 130), v2(12, 180), v2(10.4, 226), v2(9.6, 236), v2(8, 243), v2(5, 247.5), v2(0, 249)],
+  const ferrule = useMemo(
+    () => [v2(0, 76), v2(5.8, 76), v2(5.9, 90), v2(6.3, 92), v2(6.3, 114), v2(6.9, 122), v2(0, 122)],
     [],
   );
-  const grip = useMemo(() => [v2(0, 43), v2(7.6, 43), v2(8, 48), v2(8.2, 62), v2(9.2, 76), v2(10.8, 86), v2(0, 86)], []);
-  useEffect(() => () => { nib.dispose(); shadow.dispose(); }, [nib, shadow]);
+  const handle = useMemo(
+    () => [v2(0, 122), v2(6.7, 122), v2(7, 140), v2(8.8, 180), v2(9.6, 202), v2(8.6, 226), v2(5.4, 260), v2(3.4, 282), v2(2.2, 286), v2(0, 287)],
+    [],
+  );
+  useEffect(() => () => { hair.dispose(); bristles.dispose(); shadow.dispose(); }, [hair, bristles, shadow]);
 
-  const steel = <meshPhysicalMaterial color="#D8DCE3" metalness={0.96} roughness={0.14} />;
-  const chrome = <meshPhysicalMaterial color="#E6E9EF" metalness={0.98} roughness={0.12} />;
-  const lacquer = <meshPhysicalMaterial color="#0F1D4A" metalness={0.18} roughness={0.18} clearcoat={1} clearcoatRoughness={0.08} />;
-  const ring = (y: number, radius: number, h: number) => (
-    <mesh position={[0, y, 0]}>
-      <cylinderGeometry args={[radius, radius, h, 48]} />
-      {chrome}
+  const silver = <meshPhysicalMaterial color="#DDE0E6" metalness={0.95} roughness={0.2} />;
+  const crimp = (y: number) => (
+    <mesh position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[6.3, 0.55, 12, 48]} />
+      {silver}
     </mesh>
   );
 
   return (
     <>
       {/* paper drop shadow: far behind the body so it never slices through it (ortho = same screen spot) */}
-      <mesh position={[11, 128, -90]} scale={[30, 270, 1]} renderOrder={-1}>
+      <mesh position={[11, 146, -90]} scale={[24, 306, 1]} renderOrder={-1}>
         <planeGeometry />
         <meshBasicMaterial map={shadow} transparent opacity={0.22} depthWrite={false} toneMapped={false} />
       </mesh>
 
-      <mesh geometry={nib}>{steel}</mesh>
-      {/* feed */}
-      <mesh position={[0, 31, 0.6]}>
-        <cylinderGeometry args={[5.2, 2.2, 30, 24]} />
-        <meshStandardMaterial color="#10131C" roughness={0.5} />
+      <mesh geometry={hair}>
+        <meshStandardMaterial map={bristles} roughness={0.55} metalness={0.05} />
       </mesh>
-      {/* slit + breather hole */}
-      <mesh position={[0, 13, 4.5]} rotation={[0.05, 0, 0]}>
-        <boxGeometry args={[0.7, 22, 0.3]} />
-        <meshBasicMaterial color="#2B303C" />
-      </mesh>
-      <mesh position={[0, 26, 4.9]}>
-        <circleGeometry args={[1.8, 24]} />
-        <meshBasicMaterial color="#141824" />
-      </mesh>
-      {/* wet ink bead */}
-      <mesh position={[0, 1.2, 0.8]}>
-        <sphereGeometry args={[1.9, 24, 24]} />
-        <meshPhysicalMaterial color="#0E1F54" roughness={0.04} clearcoat={1} />
-      </mesh>
-
       <mesh>
-        <latheGeometry args={[grip, 48]} />
-        <meshPhysicalMaterial color="#162247" roughness={0.38} metalness={0.2} clearcoat={0.5} />
+        <latheGeometry args={[ferrule, 48]} />
+        {silver}
       </mesh>
-      {ring(44, 8.6, 3.5)}
-      {ring(89, 12, 7)}
+      {crimp(78)}
+      {crimp(92)}
+      {crimp(96)}
+      {/* satin grey handle */}
       <mesh>
-        <latheGeometry args={[barrel, 64]} />
-        {lacquer}
+        <latheGeometry args={[handle, 64]} />
+        <meshPhysicalMaterial color="#5B616B" metalness={0.15} roughness={0.38} clearcoat={0.6} clearcoatRoughness={0.25} />
       </mesh>
-      {ring(150, 12.8, 2.4)}
-      {ring(228, 10.8, 4.5)}
-      {/* pocket clip */}
-      <mesh position={[9.5, 196, 8]} rotation={[0, 0, 0.025]}>
-        <capsuleGeometry args={[1.7, 62, 6, 16]} />
-        {chrome}
+      {/* printed stripe along the handle */}
+      <mesh position={[0, 176, 8.9]} rotation={[0.04, 0, 0]}>
+        <boxGeometry args={[2.2, 46, 0.3]} />
+        <meshBasicMaterial color="#14161B" />
       </mesh>
     </>
   );
@@ -115,7 +122,7 @@ function FountainPen() {
 
 /** Samples points along the pen body and asks the DOM what lies underneath. */
 function coversText(x: number, y: number, tilt: number, scale: number): boolean {
-  return [40, 90, 140, 190, 235].some((d) => {
+  return [40, 100, 160, 220, 275].some((d) => {
     const hit = document.elementFromPoint(x + Math.sin(tilt) * d * scale, y - Math.cos(tilt) * d * scale);
     return !!hit?.closest('p, h2, h3, li, footer');
   });
@@ -174,7 +181,7 @@ function PenRig() {
   return (
     <group ref={rig} rotation={[0, 0, -40 * DEG]}>
       <group ref={roll}>
-        <FountainPen />
+        <LinerBrush />
       </group>
     </group>
   );

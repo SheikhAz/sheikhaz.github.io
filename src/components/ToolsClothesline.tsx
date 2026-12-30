@@ -1,17 +1,25 @@
 import { useState } from 'react';
-import { tools, type Tool } from '../data/portfolio';
+import { aiTools, tools, type Tool } from '../data/portfolio';
 import { BrandIcon } from './BrandIcons';
 
-/** Vertical offsets that give the string its sag (desktop). */
-const SAG = ['md:mt-0', 'md:mt-[14px]', 'md:mt-[23px]', 'md:mt-[27px]', 'md:mt-[23px]', 'md:mt-[14px]', 'md:mt-0'];
+/** Sag for three rows of string: 7, 7, then 6 tags. */
+const ROW_OF_7 = [
+  'min-[960px]:mt-0', 'min-[960px]:mt-[11px]', 'min-[960px]:mt-[18px]', 'min-[960px]:mt-[21px]',
+  'min-[960px]:mt-[18px]', 'min-[960px]:mt-[11px]', 'min-[960px]:mt-0',
+];
+const ROW_OF_6 = [
+  'min-[960px]:mt-0', 'min-[960px]:mt-[12px]', 'min-[960px]:mt-[19px]',
+  'min-[960px]:mt-[19px]', 'min-[960px]:mt-[12px]', 'min-[960px]:mt-0',
+];
+const SAG = [...ROW_OF_7, ...ROW_OF_7, ...ROW_OF_6];
 
-function Tag({ tool, index }: { tool: Tool; index: number }) {
+function Tag({ tool, anchor, className }: { tool: Tool; anchor: 'peg' | 'ai'; className: string }) {
   const [swinging, setSwinging] = useState(false);
   const swing = () => setSwinging(true);
   return (
-    // The 7th tag is centred on its own row on mobile (3 + 3 + 1).
-    <li className={`relative w-[calc((100%-24px)/3)] max-w-[104px] min-[900px]:w-[104px] ${SAG[index].replace('md:', 'min-[900px]:')}`}>
-      <span data-ink="peg" className="absolute left-0 top-0 h-0 w-full" />
+    // Three per row on small screens, three sagging lines from 960px.
+    <li className={`relative w-[calc((100%-24px)/3)] max-w-[104px] min-[960px]:w-[96px] ${className}`}>
+      <span data-ink={anchor} className="absolute left-0 top-0 h-0 w-full" />
       <button
         type="button"
         onPointerEnter={swing}
@@ -36,9 +44,17 @@ export function ToolsClothesline() {
     <section id="tools" className="relative mx-auto max-w-5xl px-8 py-24">
       <p className="eyebrow">— In my bag</p>
       <h2 className="headline">The tools I build with.</h2>
-      <ul className="mx-auto mt-20 flex max-w-[336px] flex-wrap items-start justify-center gap-x-3 gap-y-14 min-[900px]:max-w-none min-[900px]:flex-nowrap min-[900px]:justify-between min-[900px]:gap-3">
-        {tools.map((t, i) => <Tag key={t.name} tool={t} index={i} />)}
+      <ul className="mx-auto mt-20 flex max-w-[336px] flex-wrap items-start justify-center gap-x-3 gap-y-14 min-[960px]:max-w-[744px]">
+        {tools.map((t, i) => <Tag key={t.name} tool={t} anchor="peg" className={SAG[i]} />)}
       </ul>
+      <div className="mt-14 flex flex-col items-center">
+        <p className="text-[13px] text-ink-2">AI assistants I build with</p>
+        <ul className="mt-12 flex w-full max-w-[336px] items-start justify-center gap-3 min-[960px]:gap-6">
+          {aiTools.map((t, i) => (
+            <Tag key={t.name} tool={t} anchor="ai" className={i === 1 ? 'min-[960px]:mt-[10px]' : ''} />
+          ))}
+        </ul>
+      </div>
       <p className="mt-12 text-center font-serif text-[14px] italic text-[#8A8C92]">
         Hover a tag. They&apos;re hanging on the same ink line you&apos;ve been scrolling along.
       </p>

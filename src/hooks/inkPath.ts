@@ -56,7 +56,8 @@ export function buildInkLayout(start: { x: number; y: number }): InkLayout | nul
   const contact = one('[data-ink="contact"]');
   const cta = one('[data-ink="cta"]');
   const seal = one('[data-ink="seal"]');
-  if (!about || !journey || !work || !contact || !cta || !seal || !badges.length || !pegs.length) return null;
+  const ais = all('[data-ink="ai"]');
+  if (!about || !journey || !work || !contact || !cta || !seal || !badges.length || !pegs.length || !ais.length) return null;
 
   const W = document.documentElement.clientWidth;
   const vh = window.innerHeight;
@@ -176,11 +177,22 @@ export function buildInkLayout(start: { x: number; y: number }): InkLayout | nul
   const btn = docBox(cta);
   const wax = docBox(seal);
   const inX = mobile ? 12 : W * 0.1;
-  // drop down the right edge past the caption, then sweep across the open paper
-  const toolsEnd = docBox(document.getElementById('tools')!).b;
+  // down the right edge, then back through the AI tags from right to left
+  const aiPts = ais.map(docBox).reverse();
   const edge = mobile ? W - 6 : Math.min(W - 16, px + 20);
-  curve(edge, py + 8, edge, py + 40, edge, toolsEnd - 80);
-  curve(edge, c.y + 50, inX + 60, c.y - 30, inX, c.y + 90, 0.62);
+  aiPts.forEach((p, i) => {
+    const at = 0.55 - (i / aiPts.length) * 0.12;
+    if (i === 0) curve(edge, py + 30, edge, p.y, p.cx, p.y, at);
+    else {
+      const dx = p.cx - px;
+      curve(px + dx * 0.33, py + 6, p.cx - dx * 0.33, p.y + 6, p.cx, p.y, at);
+    }
+  });
+  // swing left of the caption, then on to Contact
+  const toolsEnd = docBox(document.getElementById('tools')!).b;
+  const leftOut = mobile ? 6 : Math.max(12, W / 2 - 340);
+  curve(px - 80, py + 4, leftOut, py + 10, leftOut, py + 90);
+  curve(leftOut, toolsEnd, inX, c.y - 30, inX, c.y + 90, 0.62);
   const under = docBox(one('[data-ink="social"]')!).b + 18;
   curve(inX - (mobile ? 6 : 30), btn.y, btn.x - 110, under + 30, btn.cx, under, 0.7);
   const endX = mobile ? wax.r + 6 : wax.r + 26;

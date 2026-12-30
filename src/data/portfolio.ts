@@ -10,6 +10,8 @@ export const profile = {
   nickname: 'Azzy',
   email: 'shiekhazmatulla@gmail.com',
   location: 'Bhilai, India',
+  whatsapp: '917000032565' as string,
+  whatsappMessage: 'Hi Azzy, I saw your portfolio and would like to talk about a job opportunity / project.',
   links: {
     // NOTE: personal LinkedIn URLs normally look like linkedin.com/in/<handle> — verify this one.
     linkedin: 'https://linkedin.com/in/sheikhazmatulla',
@@ -25,12 +27,30 @@ export const navLinks = [
   { id: 'contact', label: 'Contact' },
 ] as const;
 
-export const skills = ['Python & Django', 'React & Three.js', 'Flutter', 'AI / ML', 'PostgreSQL', 'VPS & Deploy'];
-
-export const rightNow = [
-  'Expanding AzzInvoice on Android & web',
-  'Crafting this React & Three.js portfolio',
-  'Open to Full-Stack & AI/ML roles',
+export const skills: string[] = [
+  'Python',
+  'Django / DRF',
+  'PostgreSQL',
+  'React',
+  'Flutter',
+  'Three.js',
+  'AWS · Docker',
+  'CI/CD',
+  'DSA (240+)',
+  'Applied ML',
+  'NumPy · Pandas · Matplotlib',
+  'TensorFlow',
+  'Kubernetes',
+  'DigitalOcean',
+  'Render · Vercel',
+  'Cloudinary · Cloudflare',
+  'GitHub',
+];
+export const rightNow: string[] = [
+  'Shipping AzzInvoice v1.0 across Flutter & React/Django',
+  'Building a lean Django grocery MVP for a local store',
+  'Grinding Python DSA (240+) & PostgreSQL (50+)',
+  'Open to full-time SWE / Full-Stack / Backend roles',
 ];
 export interface JourneyRow {
   year: string;
@@ -43,28 +63,36 @@ export const journey: JourneyRow[] = [
   {
     year: '2026',
     role: 'Independent Full-Stack & ML Developer',
-    domain: 'EnterGYM · AzzInvoice · Client MVPs',
-    description: 'Building multi-tenant SaaS, GST billing apps, and zero-bloat Django platforms on self-hosted Ubuntu VPS.',
+    domain: 'AzzInvoice · CloudKeeper · DSA & SQL',
+    description: 'Shipped AzzInvoice (Flutter + React/Django) with active business users and CloudKeeper (Three.js/Cloudinary). Solved 240+ Python DSA and 50+ PostgreSQL problems.',
   },
   {
     year: '2025',
-    role: 'SIH Prototype & Applied ML',
-    domain: 'Smart India Hackathon · Unified Mentor',
-    description: 'Designed a QR-based Railway Asset Tracking System (PS 25021) and time-series demand forecasting pipelines.',
+    role: 'SaaS Builder & DevOps Foundations',
+    domain: 'EnterGYM · Muscle Garage (Korba)',
+    description: 'Built and deployed EnterGYM solo in 6 months—automating invoicing, reports, and AI face attendance for my first paying client. Learned AWS, Docker, Kubernetes, and CI/CD.',
+  },
+  {
+    year: '2024',
+    role: 'ML & Frontend Foundations',
+    domain: 'Competition Winner · MERN & GitHub',
+    description: 'Learned EDA and ML modeling, winning a college project competition with a 5,000+ Indian movie recommender. Started building with JavaScript, React, and GitHub.',
   },
   {
     year: '2023',
     role: 'B.Tech CSE (AI / ML)',
     domain: 'Rungta International Skills University, Bhilai',
-    description: 'Pairing core ML theory and DSA with end-to-end deployed software and mobile applications.',
+    description: 'Enrolled in August 2023 with zero prior coding experience, kicking off a fast-paced transition into software engineering and applied AI.',
   },
 ];
 
 export const processSteps = [
-  { title: 'Scope', text: 'Talk to the store owner or gym team. Keep the MVP lean and cut paid bloat.' },
-  { title: 'Architect', text: 'Map schemas, REST endpoints, and mobile flows cleanly before writing code.' },
-  { title: 'Build', text: 'Django REST backends, React & Flutter UIs, and trained Scikit-learn models.' },
-  { title: 'Ship', text: 'Deploy to Ubuntu VPS, Render, or Vercel with automated backups and monitoring.' },
+  { title: 'Understand', text: 'Learn the problem fully, and find what existing software still doesn’t solve.' },
+  { title: 'Architect', text: 'Choose the stack (Django, React, Three.js, PostgreSQL) and define the database fields.' },
+  { title: 'Build', text: 'Set up the project structure, then build with AI one feature at a time.' },
+  { title: 'Test', text: 'Run each feature. If it fails, take the error back to AI and fix it.' },
+  { title: 'Commit', text: 'Once it works, add the code to the project myself and push it to GitHub.' },
+  { title: 'Ship', text: 'Deploy on Render, Vercel or DigitalOcean, then set up Cloudflare and Google Analytics.' },
 ];
 
 /** Cloudflare R2 bucket holding the screen recordings. */
@@ -152,7 +180,12 @@ export const projects: Project[] = [
   },
 ];
 
-export type ToolIcon = 'react' | 'flutter' | 'sklearn' | 'django' | 'python' | 'html' | 'cloud';
+export type ToolIcon =
+  | 'react' | 'three' | 'flutter' | 'django' | 'postgres'
+  | 'python' | 'sklearn' | 'docker' | 'cloud' | 'html'
+  | 'claude' | 'chatgpt' | 'gemini'
+  | 'digitalocean' | 'kubernetes' | 'numpy' | 'pandas' | 'matplotlib' | 'tensorflow'
+  | 'render' | 'vercel' | 'cloudinary' | 'cloudflare' | 'github';
 
 export interface Tool {
   icon: ToolIcon;
@@ -162,11 +195,30 @@ export interface Tool {
 }
 
 export const tools: Tool[] = [
-  { icon: 'react', name: 'React', role: 'Web / 3D', tilt: -2.5 },
-  { icon: 'flutter', name: 'Flutter', role: 'Mobile', tilt: 1.8 },
-  { icon: 'sklearn', name: 'Scikit-learn', role: 'ML / AI', tilt: -1.2 },
+  { icon: 'react', name: 'React', role: 'Web', tilt: -2.5 },
+  { icon: 'three', name: 'Three.js', role: '3D', tilt: 1.6 },
+  { icon: 'flutter', name: 'Flutter', role: 'Mobile', tilt: -1.4 },
   { icon: 'django', name: 'Django', role: 'Backend', tilt: 2.5 },
-  { icon: 'python', name: 'Python', role: 'Core / Data', tilt: -2 },
-  { icon: 'html', name: 'HTML / CSS', role: 'UI / Web', tilt: 1.4 },
+  { icon: 'postgres', name: 'PostgreSQL', role: 'Database', tilt: -2 },
+  { icon: 'python', name: 'Python', role: 'Core / DSA', tilt: 1.8 },
+  { icon: 'sklearn', name: 'Scikit-learn', role: 'ML / AI', tilt: -1.2 },
+  { icon: 'docker', name: 'Docker', role: 'DevOps', tilt: 2 },
   { icon: 'cloud', name: 'AWS / VPS', role: 'Cloud / Ops', tilt: -1.6 },
+  { icon: 'numpy', name: 'NumPy', role: 'Arrays', tilt: 1.4 },
+  { icon: 'pandas', name: 'Pandas', role: 'Data', tilt: -2.2 },
+  { icon: 'matplotlib', name: 'Matplotlib', role: 'Charts', tilt: 1.9 },
+  { icon: 'tensorflow', name: 'TensorFlow', role: 'Deep learning', tilt: -1.5 },
+  { icon: 'kubernetes', name: 'Kubernetes', role: 'DevOps', tilt: 2.3 },
+  { icon: 'digitalocean', name: 'DigitalOcean', role: 'Hosting', tilt: -1.8 },
+  { icon: 'render', name: 'Render', role: 'Hosting', tilt: 1.5 },
+  { icon: 'vercel', name: 'Vercel', role: 'Hosting', tilt: -2.1 },
+  { icon: 'cloudinary', name: 'Cloudinary', role: 'Storage', tilt: 2 },
+  { icon: 'cloudflare', name: 'Cloudflare', role: 'CDN / R2', tilt: -1.3 },
+  { icon: 'github', name: 'GitHub', role: 'Code', tilt: 1.7 },
+];
+
+export const aiTools: Tool[] = [
+  { icon: 'claude', name: 'Claude', role: 'AI assistant', tilt: -2 },
+  { icon: 'chatgpt', name: 'ChatGPT', role: 'AI assistant', tilt: 1.6 },
+  { icon: 'gemini', name: 'Gemini', role: 'AI assistant', tilt: -1.4 },
 ];
